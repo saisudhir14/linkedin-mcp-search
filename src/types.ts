@@ -26,7 +26,8 @@ export interface LinkedInJob {
   isPromoted: boolean;
 }
 
-export interface JobDetails extends Omit<LinkedInJob, 'postedDate'> {
+/** Easy Apply and promoted flags are only shown on search result cards, not on the job page. */
+export interface JobDetails extends Omit<LinkedInJob, 'postedDate' | 'isEasyApply' | 'isPromoted'> {
   /** Estimated from LinkedIn's relative "posted ... ago" text; the job page has no exact date. */
   postedDateApprox?: string;
   jobType?: JobType;
@@ -92,7 +93,6 @@ export interface LinkedInPost {
   id: string;
   url: string;
   author: string;
-  authorProfileUrl?: string;
   title: string;
   snippet: string;
   isHiring: boolean;

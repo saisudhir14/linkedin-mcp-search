@@ -6,9 +6,8 @@ import * as cheerio from 'cheerio';
 import { fetchHtml, HttpError } from './http.js';
 import { LINKEDIN_BASE } from './constants.js';
 import { searchJobs } from './jobs.js';
+import { clean } from './text.js';
 import type { LinkedInCompany } from './types.js';
-
-const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /**
  * Read the company website from the About section's link. LinkedIn wraps it in a

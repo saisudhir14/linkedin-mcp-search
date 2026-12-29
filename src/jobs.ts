@@ -9,6 +9,7 @@ import {
   DATE_CODES, DEFAULT_LIMIT, EXPERIENCE_CODES, JOB_TYPE_CODES, JOBS_GUEST_API, JOBS_PAGE_SIZE,
   LINKEDIN_BASE, MAX_LIMIT, SALARY_CODES, WORKPLACE_CODES,
 } from './constants.js';
+import { clean } from './text.js';
 import type {
   ExperienceLevel, JobDetails, JobSearchParams, JobSearchResult, JobType, LinkedInJob, WorkplaceType,
 } from './types.js';
@@ -59,7 +60,6 @@ function buildGuestSearchUrl(params: JobSearchParams, start: number): string {
 
 // ============ Parsing ============
 
-const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
 /** Drop query strings and country subdomains (e.g. nl.linkedin.com) from LinkedIn URLs. */
 function normalizeLinkedInUrl(url?: string): string | undefined {
   if (!url) return undefined;
@@ -191,31 +191,31 @@ export async function searchJobs(params: JobSearchParams): Promise<JobSearchResu
 
   const jobs: LinkedInJob[] = [];
   const seen = new Set<string>();
-  let start = params.start ?? 0;
-  let exhausted = false;
+  let nextStart: number | null = params.start ?? 0;
 
-  for (let page = 0; page < maxPages && jobs.length < limit; page++) {
+  for (let page = 0; page < maxPages && nextStart !== null && jobs.length < limit; page++) {
     if (page > 0) await sleep(PAGE_DELAY_MS);
 
-    const pageJobs = parseJobCards(await fetchHtml(buildGuestSearchUrl(params, start)));
-    start += JOBS_PAGE_SIZE;
+    const pageStart: number = nextStart;
+    const pageJobs = parseJobCards(await fetchHtml(buildGuestSearchUrl(params, pageStart)));
+    nextStart = pageJobs.length < JOBS_PAGE_SIZE ? null : pageStart + JOBS_PAGE_SIZE;
 
-    for (const job of pageJobs) {
+    for (const [index, job] of pageJobs.entries()) {
+      if (jobs.length >= limit) {
+        // Limit reached mid-page: resume from the first job not looked at yet.
+        nextStart = pageStart + index;
+        break;
+      }
       if (seen.has(job.id)) continue;
       seen.add(job.id);
       if (params.company && !matchesCompany(job, params.company)) continue;
       jobs.push(job);
     }
-
-    if (pageJobs.length < JOBS_PAGE_SIZE) {
-      exhausted = true;
-      break;
-    }
   }
 
   return {
-    jobs: jobs.slice(0, limit),
-    nextStart: exhausted ? null : start,
+    jobs,
+    nextStart,
     searchUrl: buildPublicJobUrl(params),
   };
 }
@@ -257,8 +257,6 @@ export async function getJobDetails(jobId: string): Promise<JobDetails | null> {
     applicants: clean($('.num-applicants__caption').text()) || undefined,
     salary: clean($('.salary.compensation__salary').text()) || undefined,
     url: `${LINKEDIN_BASE}/jobs/view/${jobId}`,
-    isEasyApply: false,
-    isPromoted: false,
     fullDescription: descriptionToText($('.show-more-less-html__markup').first().html() ?? ''),
     seniorityLevel: criteria['seniority level'],
     employmentType: criteria['employment type'],
