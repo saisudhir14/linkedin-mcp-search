@@ -10,6 +10,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
 import { tools } from './tools.js';
+import { validateToolArgs } from './validation.js';
 import { buildPublicJobUrl, getJobDetails, searchJobs } from './jobs.js';
 import { getCompany, searchCompanies } from './companies.js';
 import { buildPostSearchUrl, getPostDetails, searchPosts } from './posts.js';
@@ -29,6 +30,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args = {} } = request.params;
 
   try {
+    validateToolArgs(name, args);
     const result = await handleTool(name, args);
     return { content: [{ type: 'text', text: JSON.stringify(result) }] };
   } catch (error) {

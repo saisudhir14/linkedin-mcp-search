@@ -37,7 +37,7 @@ const jobFilterProperties = {
   sortBy: { type: 'string', enum: ['most-relevant', 'most-recent'], description: 'Sort by relevance or date' },
 };
 
-const limitProperty = { type: 'number', description: 'Maximum results to return (default: 25, max: 100)' };
+const limitProperty = { type: 'integer', minimum: 1, maximum: 100, description: 'Maximum results to return (default: 25, max: 100)' };
 
 const postFilterProperties = {
   keywords: { type: 'string', description: 'Topic or role keywords (e.g., "forward deployed engineer")' },
@@ -56,7 +56,7 @@ export const tools: Tool[] = [
       type: 'object',
       properties: {
         ...jobFilterProperties,
-        start: { type: 'number', description: 'Pagination offset (use nextStart from a previous result)' },
+        start: { type: 'integer', minimum: 0, description: 'Pagination offset (use nextStart from a previous result)' },
         limit: limitProperty,
       },
     },
