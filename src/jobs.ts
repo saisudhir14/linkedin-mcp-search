@@ -257,8 +257,6 @@ export async function getJobDetails(jobId: string): Promise<JobDetails | null> {
     applicants: clean($('.num-applicants__caption').text()) || undefined,
     salary: clean($('.salary.compensation__salary').text()) || undefined,
     url: `${LINKEDIN_BASE}/jobs/view/${jobId}`,
-    isEasyApply: false,
-    isPromoted: false,
     fullDescription: descriptionToText($('.show-more-less-html__markup').first().html() ?? ''),
     seniorityLevel: criteria['seniority level'],
     employmentType: criteria['employment type'],

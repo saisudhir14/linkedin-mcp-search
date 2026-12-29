@@ -211,13 +211,10 @@ export async function searchPosts(params: PostSearchParams): Promise<PostSearchR
     if (!url || seen.has(url)) continue;
     seen.add(url);
 
-    const vanity = extractAuthorVanity(url);
-
     posts.push({
       id: extractActivityId(url),
       url,
-      author: authorFromTitle(title) ?? vanity ?? 'Unknown',
-      authorProfileUrl: vanity ? `${LINKEDIN_BASE}/in/${vanity}` : undefined,
+      author: authorFromTitle(title) ?? extractAuthorVanity(url) ?? 'Unknown',
       title,
       snippet,
       isHiring: isHiringText(`${title} ${snippet}`),
