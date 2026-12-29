@@ -157,7 +157,7 @@ If Brave fails (for example, the monthly quota runs out), the server falls back 
 ## Troubleshooting
 
 **"MCP server not found"**
-- Ensure Node.js 18+ is installed
+- Ensure Node.js 22+ is installed
 - Restart client after config changes
 
 **"No jobs found"**

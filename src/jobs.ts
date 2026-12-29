@@ -9,6 +9,7 @@ import {
   DATE_CODES, DEFAULT_LIMIT, EXPERIENCE_CODES, JOB_TYPE_CODES, JOBS_GUEST_API, JOBS_PAGE_SIZE,
   LINKEDIN_BASE, MAX_LIMIT, SALARY_CODES, WORKPLACE_CODES,
 } from './constants.js';
+import { clean } from './text.js';
 import type {
   ExperienceLevel, JobDetails, JobSearchParams, JobSearchResult, JobType, LinkedInJob, WorkplaceType,
 } from './types.js';
@@ -59,7 +60,6 @@ function buildGuestSearchUrl(params: JobSearchParams, start: number): string {
 
 // ============ Parsing ============
 
-const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
 /** Drop query strings and country subdomains (e.g. nl.linkedin.com) from LinkedIn URLs. */
 function normalizeLinkedInUrl(url?: string): string | undefined {
   if (!url) return undefined;

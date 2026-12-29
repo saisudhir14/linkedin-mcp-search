@@ -9,6 +9,7 @@
 import * as cheerio from 'cheerio';
 import { fetchHtml } from './http.js';
 import { DEFAULT_LIMIT, LINKEDIN_BASE } from './constants.js';
+import { clean } from './text.js';
 import type { LinkedInPost, PostDetails, PostSearchParams, PostSearchResult } from './types.js';
 
 interface SearchHit {
@@ -148,7 +149,6 @@ const LINKEDIN_DATE_CODES: Record<string, string> = {
 const HIRING_PATTERN =
   /\b(hiring|we'?re hiring|now hiring|join (our|my) team|open (role|position)s?|looking for|apply|recruiting|job opening|vacanc(y|ies)|buscamos|estamos buscando)\b/i;
 
-const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
 const isHiringText = (text: string) => HIRING_PATTERN.test(text);
 
 // ============ URL helpers ============

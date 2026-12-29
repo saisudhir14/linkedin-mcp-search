@@ -5,6 +5,8 @@
  * Model Context Protocol server for LinkedIn jobs, companies, and posts.
  */
 
+import { readFileSync } from 'node:fs';
+
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -19,8 +21,12 @@ import type { ExperienceLevel, JobSearchParams, JobSearchResult, PostSearchParam
 
 type Args = Record<string, unknown>;
 
+const { version } = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+) as { version: string };
+
 const server = new Server(
-  { name: 'linkedin-mcp-search', version: '1.1.0' },
+  { name: 'linkedin-mcp-search', version },
   { capabilities: { tools: {} } }
 );
 
